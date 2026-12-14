@@ -1,0 +1,53 @@
+name: Update Aero dashboard
+
+# Every hour: read the public Aero tracker (araxis33/aero-vote-radar) and the
+# dromos.kitchen leaderboard, rebuild data.json and publish the page on the
+# gh-pages branch. Only public data is read; no secrets are used.
+on:
+  schedule:
+    - cron: "23 * * * *"   # the tracker commits at about :55, so this picks it up
+  workflow_dispatch:
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src
+
+      - name: Read the public tracker (data files only, none of its code is run)
+        run: git clone --quiet --filter=blob:none https://github.com/araxis33/aero-vote-radar tracker
+
+      - name: Get the published page (keeps the last good leaderboard)
+        run: |
+          git clone --quiet --depth 1 --branch gh-pages "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" pub \
+            || { mkdir pub; cp src/site/* pub/; }
+
+      - name: dromos.kitchen leaderboard
+        run: |
+          curl -fsSL --max-time 60 -o board.json https://dromos.kitchen/aero-analytics/leaderboard.json || echo '{}' > board.json
+          python3 -I src/scripts/dromos.py board.json tracker pub/dromos.json dromos.new.json
+          mv dromos.new.json pub/dromos.json
+
+      - name: Build data.json
+        run: python3 -I src/scripts/build_data.py tracker pub/dromos.json pub/data.json
+
+      - name: Publish
+        run: |
+          cp src/site/index.html pub/index.html
+          touch pub/.nojekyll
+          cd pub
+          rm -rf .git
+          git init --quiet -b gh-pages
+          git add -A
+          git -c user.name="aero-bot" -c user.email="actions@users.noreply.github.com" commit --quiet -m "Update data $(date -u +%FT%TZ)"
+          git push --quiet --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" gh-pages

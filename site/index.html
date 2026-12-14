@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aero топ-кошельки</title>
+<meta name="claude:search" content="Страница для держателя sAERO в Aero: отвечает, что выгоднее — Autopilot или распределять самому, сколько это даёт в долларах в месяц и сколько действий нужно. Показывает топ-кошельки по APR: по клику открывается их история — в какой пул вошли, когда, когда вышли и сколько держали. Есть расчёт газа и свапов наград в USDC и кнопка обновления данных.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f11);--card:light-dark(#f4f5f7,#17191c);--ink:light-dark(#111418,#eef0f2);--mut:light-dark(#5b626b,#9aa3ad);--line:light-dark(#e1e4e8,#2a2e33);--man:light-dark(#178a4f,#3fcf83);--auto:light-dark(#2f62d0,#7ea4ff);--cost:light-dark(#d67a12,#f2a948);--hl:light-dark(#d4f7e3,#123222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.08;margin:0}
+h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:6px}
+h3{font-size:20px}
+.band{padding-block:clamp(26px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.mut{color:var(--mut)}.small{font-size:14px}.num{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-weight:600;text-align:start;color:var(--mut);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.r{text-align:end}
+button,select,input{font:inherit;font-size:16px;color:var(--ink)}
+input,select{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;width:100%}
+input:focus,select:focus{border-color:var(--ink)}
+button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:8px 16px;cursor:pointer;font-weight:600}
+button:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--auto);outline-offset:2px}
+label{font-size:14px;font-weight:600;display:grid;gap:5px}
+details>summary{cursor:pointer;font-weight:600}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--card);border:1px solid var(--line);white-space:nowrap;font-weight:500}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:640px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--line)}
+.top b{font-family:"Space Grotesk",sans-serif;font-size:20px}
+.inrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;margin-top:18px}
+.adv{margin-top:12px}.adv .inrow{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:760px){.inrow,.adv .inrow{grid-template-columns:repeat(2,minmax(0,1fr))}.inrow label:first-child{grid-column:1/-1}}
+</style>
+<header class="band" style="padding-block:0">
+  <div class="wrap top"><b>Aero: Autopilot или сам?</b><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="small mut" id="fresh">Загружаю данные…</span><button id="refresh">↻ Обновить</button></span></div>
+</header>
+
+<style>
+.verdict{background:var(--hl);border-radius:18px;padding:clamp(20px,3vw,34px);margin-top:20px}
+.verdict h1{font-size:clamp(30px,4.4vw,50px)}
+.verdict p{font-size:18px;max-width:62ch;margin:12px 0 0}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.opt{background:var(--card);border-radius:16px;padding:18px;border:2px solid transparent;display:flex;flex-direction:column;gap:6px}
+.opt.win{border-color:var(--ink)}
+.opt .k{font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.opt .v{font:700 clamp(30px,3.6vw,42px)/1 "Space Grotesk",sans-serif}
+.opt ul{margin:6px 0 0;padding-inline-start:18px;font-size:14px;color:var(--mut)}
+.opt .rng{font-size:14px}
+.cmp{margin-top:22px;display:grid;gap:10px}
+.cb{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 6.5em;gap:12px;align-items:center;font-size:14px}
+.cb .t{height:26px;background:var(--card);border-radius:6px;position:relative;overflow:hidden}
+.cb .t i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.cb .t i.lo{opacity:1}.cb .t i.hi{opacity:.35}
+@media(max-width:860px){.opts{grid-template-columns:minmax(0,1fr)}.cb{grid-template-columns:minmax(0,1fr) auto}.cb .t{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="band" style="padding-top:18px">
+  <div class="wrap">
+    <div class="inrow">
+      <label>Сколько у тебя AERO<input id="amt" type="number" inputmode="decimal" min="1" step="any" value="8000"></label>
+      <label>Цена AERO, $<input id="px" type="number" min="0.01" step="0.001" value="0.38"></label>
+      <label>Забирать награды раз в, дней<input id="every" type="number" min="1" max="90" step="1" value="9"></label>
+    </div>
+    <details class="adv"><summary>Ещё настройки</summary>
+      <div class="inrow">
+        <label>Срок стейка, лет<input id="lock" type="number" min="0.5" max="4" step="0.5" value="4"></label>
+        <label>Потери на свапе, %<input id="slip" type="number" min="0" max="10" step="0.05" value="0.5"></label>
+        <label>Сети<select id="chains"><option value="base">Только Base</option><option value="all">Все сети Aero</option></select></label>
+        <label>Пулов максимум<input id="maxn" type="number" min="1" max="20" step="1" value="5"></label>
+      </div>
+    </details>
+
+    <div class="verdict">
+      <h1 id="vTitle">Считаю…</h1>
+      <p id="vText"></p>
+    </div>
+
+    <div class="opts" id="opts"></div>
+
+    <div class="cmp" id="cmp"></div>
+    <p class="small mut" id="cmpNote" style="margin-top:10px"></p>
+    <div id="why" style="background:var(--card);border-radius:16px;padding:18px 20px;margin-top:16px"></div>
+  </div>
+</section>
+
+<style>
+.steps{counter-reset:s;list-style:none;padding:0;margin:16px 0 0;display:grid;gap:12px}
+.steps>li{counter-increment:s;background:var(--card);border-radius:14px;padding:16px 16px 16px 60px;position:relative}
+.steps>li::before{content:counter(s);position:absolute;left:16px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700}
+.steps b.big{font-size:18px}
+.alloc{display:grid;gap:6px;margin-top:10px}
+.al{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:15px}
+.al .bar{grid-column:1/-1;height:6px;background:var(--bg);border-radius:3px;overflow:hidden}
+.al .bar i{display:block;height:100%;background:var(--man)}
+</style>
+<section class="band" id="todo" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <h2>Если делать самому — по шагам</h2>
+    <p class="mut" style="margin-top:0">Для твоей суммы, по лучшему распределению на сегодня.</p>
+    <ol class="steps" id="steps"></ol>
+    <details style="margin-top:16px"><summary>Подробно: награды по токенам и стоимость свапов</summary>
+      <div class="scroll" style="margin-top:10px"><table class="stack" id="tokT"><thead><tr><th>Токен</th><th>Сеть</th><th class="r">Приходит за раз</th><th class="r">Свап в USDC стоит</th><th class="r">Остаётся</th></tr></thead><tbody></tbody></table></div>
+    </details>
+  </div>
+</section>
+
+<style>
+.wrow{cursor:pointer}
+.sh{all:unset;cursor:pointer;font:inherit;color:inherit;padding:6px 0;min-height:32px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.sh:hover{color:var(--ink)}.sh:focus-visible{outline:2px solid var(--auto)}
+.sh.on{color:var(--ink);font-weight:700}.sh.on::after{content:"▼";font-size:10px}
+.wrow:hover td{background:var(--card)}
+.addr{font-weight:600;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+dialog{border:0;border-radius:18px;padding:0;width:min(940px,calc(100% - 20px));max-height:92vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dh{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:18px 20px;border-bottom:1px solid var(--line);z-index:1}
+.db{padding:18px 20px 26px;display:grid;gap:22px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpis div{background:var(--card);border-radius:12px;padding:12px}
+.kpis b{display:block;font:700 24px "Space Grotesk",sans-serif}
+.kpis span{font-size:13px;color:var(--mut)}
+.now{background:var(--hl)}
+.chart{width:100%;height:150px;display:block}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band" id="wallets" style="background:var(--card)">
+  <div class="wrap">
+    <h2 id="wTitle">Топ-кошельки</h2>
+    <p class="mut" style="margin-top:0" id="wSub">Нажми на кошелёк — откроется вся история: в какой пул вошёл, когда, когда вышел и сколько держал.</p>
+    <div class="inrow" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr);margin-top:6px">
+      <label>Поиск: адрес или номер позиции<input id="wq" type="search" placeholder="0x… или 2747"></label>
+      <label>Сортировка<select id="wsort"><option value="weeks">Дольше всех в топ-10</option><option value="apr30">Топ за 30 дней</option><option value="apr7">Топ за 7 дней</option><option value="copy">Выгоднее всего копировать</option><option value="recent">Недавние перекладки</option></select></label>
+    </div>
+    <div class="scroll" style="margin-top:12px"><table class="stack" id="wT" style="background:var(--bg);border-radius:12px"><thead><tr><th>Кошелёк</th><th class="r"><button class="sh" data-sort="weeks">Недель в топ-10</button></th><th class="r"><button class="sh" data-sort="apr30">APR 30 дн.</button></th><th class="r"><button class="sh" data-sort="apr7">APR 7 дн.</button></th><th class="r"><button class="sh" data-sort="copy">Если бы копировал</button></th><th>Где стоит</th><th><button class="sh" data-sort="recent">Последний вход</button></th></tr></thead><tbody></tbody></table></div>
+    <div style="margin-top:14px"><button id="more">Показать ещё</button></div>
+  </div>
+</section>
+<dialog id="dlg"><div class="dh"><div><h3 id="dTitle"></h3><div class="small mut" id="dSub"></div></div><button id="dClose" aria-label="Закрыть">✕ Закрыть</button></div><div class="db" id="dBody"></div></dialog>
+
+<section class="band" id="pools">
+  <div class="wrap">
+    <details><summary style="font-family:'Space Grotesk',sans-serif;font-size:24px">Все пулы: доходность до и после твоего входа</summary>
+      <p class="mut small">«Влезет AERO» — сколько можно поставить в пул, пока его APR не упадёт до уровня Autopilot. «APR после» — если вся твоя сумма идёт в этот пул.</p>
+      <div class="inrow" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)">
+        <label>Токен<input id="q" type="search" placeholder="USDC, cbBTC, WETH"></label>
+        <label>Сортировка<select id="sort"><option value="after">APR после тебя</option><option value="cap">Влезет AERO</option><option value="fees">Комиссии в день</option></select></label>
+        <label>Пулы<select id="steady"><option value="1">Только стабильные</option><option value="0">Все</option></select></label>
+      </div>
+      <div class="scroll" style="margin-top:12px"><table class="stack" id="poolT"><thead><tr><th>Пул</th><th class="r">sAERO в пуле</th><th class="r">Комиссии, $/день</th><th class="r">APR сейчас</th><th class="r">APR после тебя</th><th class="r">Влезет AERO</th></tr></thead><tbody></tbody></table></div>
+    </details>
+  </div>
+</section>
+
+<section class="band" id="big" style="background:var(--card)">
+  <div class="wrap">
+    <details><summary style="font-family:'Space Grotesk',sans-serif;font-size:24px">Крупные позиции от 1M sAERO и сам Autopilot</summary>
+      <p class="mut small" id="bigSub"></p>
+      <div class="scroll"><table class="stack" id="bigT"><thead><tr><th>Позиция</th><th>Владелец</th><th class="r">sAERO</th><th class="r">APR 7 дн.</th><th class="r">APR 30 дн.</th><th class="r">APR за всё время</th><th class="r">Перекладок за 30 дн.</th></tr></thead><tbody></tbody></table></div>
+    </details>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <div class="wrap" style="max-width:820px">
+    <h2>Откуда цифры</h2>
+    <ul id="howList"></ul>
+    <p class="mut small">Это расчёт по прошлым данным, не обещание дохода. Каждая перекладка закрывает позицию на 47 часов.</p>
+  </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fm=(n,d=0)=>n==null||!isFinite(n)?'—':n.toLocaleString('ru-RU',{maximumFractionDigits:d,minimumFractionDigits:d});
+const pc=(n,d=0)=>n==null||!isFinite(n)?'—':fm(n*100,d)+'%';
+const usd=n=>n==null||!isFinite(n)?'—':(n<0?'−':'')+'$'+(Math.abs(n)<1?fm(Math.abs(n),2):Math.abs(n)<100?fm(Math.abs(n),1):fm(Math.abs(n),0));
+const short=a=>a?a.slice(0,6)+'…'+a.slice(-4):'';
+const dstr=t=>{if(!t)return'—';const d=new Date(t*1000);return d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})};
+const dday=t=>new Date(t*1000).toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+const dur=s=>{if(s==null||s<0)return'—';const h=s/3600;return h<48?fm(h)+' ч':fm(h/24,1)+' дн.'};
+const GAS={base:0.01,optimism:0.01,arbitrum:0.02,ink:0.01,robinhood:0.01,arc:0.01,ethereum:0.15};
+const CH={base:'Base',optimism:'OP',arbitrum:'Arbitrum',ink:'Ink',robinhood:'Robinhood',arc:'Arc',ethereum:'Ethereum'};
+const STABLE=new Set(['USDC']);
+let D=null,G={},OW=[],shown=15,HIT=0.55,selO=null;
+try{selO=localStorage.getItem('aeroSelO')}catch(e){}
+const ids=['amt','lock','px','every','slip','chains','maxn'];
+try{const s=JSON.parse(localStorage.getItem('aeroDash2')||'{}');for(const k of ids)if(s[k]!=null&&$(k))$(k).value=s[k]}catch(e){}
+const save=()=>{try{const s={};for(const k of ids)s[k]=$(k).value;localStorage.setItem('aeroDash2',JSON.stringify(s))}catch(e){}};
+const inp=()=>{const A=Math.max(1,+$('amt').value||0),lock=Math.min(4,Math.max(0.5,+$('lock').value||4));return{A,AP:A*lock/4,px:+$('px').value||0.38,every:Math.max(1,+$('every').value||7),slip:(+$('slip').value||0)/100,all:$('chains').value==='all',maxn:Math.min(20,Math.max(1,+$('maxn').value||5))}};
+const pool=g=>G[g];
+const R=p=>p?(p.f24<p.f*0.25?p.f24:p.f)+p.i:0; // a pool whose last-24h fees collapsed counts at the 24h pace
+const earn=(p,x)=>p&&x>0?R(p)*x/(p.w+x):0;
+const pname=p=>p?p.s0+'/'+p.s1:'закрытый пул';
+
+function optimal(I,n){
+  const cand=Object.values(G).filter(p=>(I.all||p.c==='base')&&p.st&&R(p)>0.5);
+  const steps=300,ch=I.AP/steps,x=new Map();
+  for(let s=0;s<steps;s++){let best=null,bg=-1;const list=x.size>=n?[...x.keys()].map(pool):cand;
+    for(const p of list){const cur=x.get(p.g)||0;const g=earn(p,cur+ch)-earn(p,cur);if(g>bg){bg=g;best=p}}
+    if(!best)break;x.set(best.g,(x.get(best.g)||0)+ch)}
+  return[...x].map(([g,v])=>({g,sh:v/I.AP}));
+}
+function evaluate(I,split,movesWk){
+  const rows=split.map(s=>{const p=pool(s.g),x=I.AP*s.sh,e=earn(p,x);return{...s,p,x,a:I.A*s.sh,e,before:p&&p.w>0?R(p)*365/(p.w*I.px)*(I.AP/I.A):null,share:p?x/(p.w+x):0}});
+  const day=rows.reduce((s,r)=>s+r.e,0);
+  const tok=new Map(),chains=new Set();
+  for(const r of rows){if(!r.p||r.e<=0)continue;chains.add(r.p.c);
+    const fe=r.e*(r.p.f/Math.max(R(r.p),1e-12))*I.every,inc=r.e*I.every-fe;
+    const add=(s,v)=>{if(v<=0)return;const k=r.p.c+'|'+s;tok.set(k,(tok.get(k)||0)+v)};
+    add(r.p.s0,fe/2);add(r.p.s1,fe/2);if(inc>0)add('бонус '+pname(r.p),inc)}
+  const toks=[...tok].map(([k,v])=>{const[c,s]=k.split('|');const sw=STABLE.has(s)?0:v*I.slip+(GAS[c]||0.02);return{c,s,v,sw}});
+  const claim=[...chains].reduce((s,c)=>s+(GAS[c]||0.02),0),swaps=toks.reduce((s,t)=>s+t.sw,0);
+  const mv=[...chains].reduce((s,c)=>s+(c==='base'?GAS.base:((D.moveCost[c]||{}).usd||0.3)),0);
+  const mw=movesWk??1;
+  const costDay=(claim+swaps)/I.every+mw/7*mv;
+  const val=I.A*I.px;
+  const nswap=toks.filter(t=>!STABLE.has(t.s)).length;
+  const actions=30/I.every*(chains.size+nswap)+mw*30/7;
+  return{rows,day,toks,claim,swaps,costDay,gross:day*365/val,net:(day-costDay)*365/val,netDay:day-costDay,actions,mw,nswap,chains:chains.size};
+}
+function ownerSplit(o){
+  const last=o.pos.map(p=>p.obs[p.obs.length-1]).filter(l=>l[0]>=o.last-86400*2);const tot=last.reduce((s,l)=>s+l[3],0);const m=new Map();
+  for(const l of last)for(const[c,g,sh]of D.splits[l[7]])m.set(g,(m.get(g)||0)+sh*l[3]/tot);
+  return[...m].map(([g,sh])=>({g,sh}));
+}
+function autopilot(){const a=(D.dromos.autopilot||[]).map(id=>D.dromos.rows.find(r=>r[0]===id)).filter(Boolean);
+  if(!a.length)return null;const w=a.reduce((s,r)=>s+r[3],0);const avg=k=>a.reduce((s,r)=>s+r[k][2]*r[3],0)/w;return{d7:avg(4),d30:avg(5),all:avg(6),rows:a}}
+
+let S={};
+function compute(){
+  const I=inp(),val=I.A*I.px,ap=autopilot();
+  let best=null;for(let n=1;n<=I.maxn;n++){const ev=evaluate(I,optimal(I,n),1);if(!best||ev.netDay>best.netDay){best=ev;best.n=n}}
+  let co=OW.find(o=>o.o===selO);
+  if(!co){for(const o of OW)if(!o.bt||o.btKey!==I.A+'|'+I.px)o.bt=backtest(o,I),o.btKey=I.A+'|'+I.px;
+    co=[...OW].filter(o=>o.bt.days>=14).sort((a,b)=>b.bt.apr-a.bt.apr)[0]||OW[0];selO=co.o}
+  const cmw=Math.max(...co.pos.map(p=>p.obs[p.obs.length-1][5]));const cp=evaluate(I,ownerSplit(co),cmw);cp.o=co;const bt=backtest(co,I);
+  const real=x=>x*HIT;
+  S={I,val,ap,best,cp,
+    auto:{apr:ap?ap.d30:0.26,mo:(ap?ap.d30:0.26)*val/12},
+    man:{lo:real(best.gross)-(best.gross-best.net),hi:best.net},
+    copy:{lo:real(cp.gross)-(cp.gross-cp.net),hi:cp.net}};
+  S.bt=bt;S.man.loMo=S.man.lo*val/12;S.man.hiMo=S.man.hi*val/12;S.copy.loMo=S.copy.lo*val/12;S.copy.hiMo=S.copy.hi*val/12;
+}
+function drawTop(){
+  const{I,val,ap,best,cp,auto,man,copy,bt}=S;
+  const btMo=bt.mo??-Infinity;
+  if(bt.days>=14&&btMo>man.loMo&&btMo-auto.mo>Math.max(10,auto.mo*0.15)){
+    $('vTitle').textContent=`Копирование ${short(cp.o.o)} было бы выгоднее Autopilot`;
+    $('vText').textContent=`Если бы ты входил и выходил вместе с ним (${fm(bt.days)} дн. между ${dday(bt.from)} и ${dday(bt.to)}, пока он был в топ-10), получил бы ≈${usd(btMo)} в месяц (${pc(bt.apr)} годовых) против ${usd(auto.mo)} у Autopilot. Но это прошлое: перекладок за период — ${bt.moves}, и повторить можно только если следить за ним каждый день.`;
+  }else{
+  const extra=man.loMo-auto.mo,acts=Math.round(best.actions),perAct=extra/Math.max(acts,1);
+  let title,text;
+  if(extra<=Math.max(10,auto.mo*0.15)){title=`Для ${fm(I.A)} AERO: бери Autopilot`;text=`Сам в реальности заработаешь примерно ${usd(man.loMo)} в месяц против ${usd(auto.mo)} у Autopilot — разница ${usd(extra)}, а это ~${acts} действий в месяц (перекладки, клеймы, свапы). Игра не стоит свеч. Autopilot всё делает сам и без газа.`}
+  else{title=`Для ${fm(I.A)} AERO: сам — выгоднее`;text=`Сам — примерно ${usd(man.loMo)}–${usd(man.hiMo)} в месяц против ${usd(auto.mo)} у Autopilot: +${usd(extra)} в месяц за ~${acts} действий (≈${usd(perAct)} за действие). Стоит, если готов заходить раз в неделю.`}
+  $('vTitle').textContent=title;$('vText').textContent=text;}
+  const extra=man.loMo-auto.mo,acts=Math.round(best.actions);
+  const opts=[
+    {c:'var(--auto)',k:'Autopilot (пассивно)',v:usd(auto.mo),rng:`в месяц · ${pc(auto.apr)} в год`,win:extra<=Math.max(10,auto.mo*0.15),li:[`Фактический APR за 30 дней: ${pc(ap?.d30)}, за 7 дней: ${pc(ap?.d7)}`,'Ничего делать не надо, газа нет','Комиссия Autopilot не опубликована и сюда не входит']},
+    {c:'var(--man)',k:'Сам, лучшее распределение',v:usd(man.loMo),rng:`в месяц реально · до ${usd(man.hiMo)} по прогнозу`,win:extra>Math.max(10,auto.mo*0.15),li:[`${best.n} ${best.n===1?'пул':best.n<5?'пула':'пулов'}, ~${acts} действий в месяц`,`APR: ${pc(man.lo)} реально, ${pc(man.hi)} по прогнозу`,'Проверять раз в неделю, после перекладки — 47 ч блокировки']},
+    {c:'var(--cost)',k:`Копировать кошелёк`,sel:true,v:bt.days?usd(bt.mo):'нет данных',rng:bt.days?`в месяц, если бы входил и выходил вместе с ним · ${pc(bt.apr)} в год`:'его пулы вне истории',win:false,li:bt.days?[`${fm(bt.days)} дн. между ${dday(bt.from)} и ${dday(bt.to)} — пока он был в топ-10`,`Он сам за это время ≈${pc(bt.their)} · на лидерборде за 30 дней ${pc(cp.o.apr30)}`,`Перекладок за период: ${bt.moves} · газ и свапы вычтены`,...(bt.days<14?[`Мало истории — всего ${fm(bt.days)} дн., цифра ненадёжная`]:[]),`Если скопировать сейчас: прогноз ${pc(copy.hi)}`]:[`Если скопировать сейчас: прогноз ${pc(copy.hi)}`]}];
+  const opt=o=>{const st=o.last!==D.boardTo?` · в топе до ${dday(o.last)}`:'';return`<option value="${esc(o.o)}"${o.o===selO?' selected':''}>${esc(short(o.o))} · копирование ${o.bt.days?pc(o.bt.apr)+' за '+fm(o.bt.days)+' дн.':'нет истории'} · 30д ${pc(o.apr30)}${esc(st)}</option>`};
+  for(const o of OW)if(!o.bt||o.btKey!==I.A+'|'+I.px)o.bt=backtest(o,I),o.btKey=I.A+'|'+I.px;
+  const byApr=[...OW].sort((a,b)=>(b.bt.days>=14?b.bt.apr:-1)-(a.bt.days>=14?a.bt.apr:-1)||(b.apr30??-1)-(a.apr30??-1));
+  const selHtml=`<label style="font-weight:500;font-size:13px">Кого копировать (сверху — лучшие «если бы копировал», от 14 дней истории)<select id="cpSel">${byApr.map(opt).join('')}</select></label>`;
+  $('opts').innerHTML=opts.map(o=>`<div class="opt${o.win?' win':''}"><span class="k"><i class="dot" style="background:${o.c}"></i>${esc(o.k)}${o.win?' <span class="tag">лучше</span>':''}</span>${o.sel?selHtml:''}<span class="v num">${esc(o.v)}</span><span class="rng mut">${esc(o.rng)}</span><ul>${o.li.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`).join('');
+  // why less than the wallet itself
+  const mine=cp.rows.filter(r=>r.p&&r.a>0.5).sort((a,b)=>b.a-a.a);
+  const theirs=cp.o.pos.filter(p=>p.obs[p.obs.length-1][0]>=cp.o.last-172800).reduce((s,p)=>s+p.obs[p.obs.length-1][3],0);
+  const dil=bt.their?1-bt.apr/bt.their:0;
+  $('why').innerHTML=bt.days?`<h3>Копирование ${esc(short(cp.o.o))}: у тебя ${pc(bt.apr)}, у него ${pc(bt.their)}</h3><p class="small mut" style="margin:6px 0 0">Расчёт «вместе с ним»: те же пулы, те же минуты входа и выхода, доход каждого пула по истории (снимок каждые 3 часа), твои ${fm(I.A)} AERO делят пул с остальными. Каждый вход — в окне кошелька ниже.</p><ol>
+   <li><b>Размытие ${dil>0.1?'заметное':'почти не мешает'}:</b> ты получил бы ${pc(bt.apr)} против его ${pc(bt.their)} (−${pc(Math.max(0,dil))}). ${dil>0.1?'Его пулы маленькие, твоя сумма делит их доход.':'Его пулы достаточно большие для твоей суммы.'}</li>
+   <li><b>Почему не 100%+, как в таблице.</b> 7-дневный APR показывает лучшую неделю. За 30 дней у него на лидерборде ${pc(cp.o.apr30)}. Здесь доход пулов — среднее за 96 часов, короткие всплески сглажены, поэтому расчёт скорее занижен, чем завышен.</li>
+   <li><b>На деле это сложно.</b> Перекладок за ${fm(bt.days)} дн. — ${bt.moves}: нужно следить и повторять в тот же день. После каждой перекладки 47 часов блокировки, опоздание съедает часть дохода. Расходы на газ и свапы маленькие: ${usd(bt.cost)} из ${usd(bt.earned)}.</li>
+   <li><b>Это прошлое.</b> ${bt.days<14?'Истории всего '+fm(bt.days)+' дн. — мало для выводов. ':''}Если скопировать его сегодня, прогноз по текущим пулам — ${pc(S.copy.hi)}.</li></ol>`:'<p class="mut">Для этого кошелька нет истории пулов — выбери другой.</p>';
+  const bars=[['Autopilot',auto.mo,auto.mo,'var(--auto)'],['Сам (лучшее)',man.loMo,man.hiMo,'var(--man)'],['Копировать '+short(cp.o.o),bt.mo??0,bt.mo??0,'var(--cost)']];
+  const mx=Math.max(...bars.map(b=>b[2]),1);
+  $('cmp').innerHTML=bars.map(([n,lo,hi,c])=>`<div class="cb"><span>${esc(n)}</span><span class="t"><i class="hi" style="width:${Math.max(0,hi/mx*100)}%;background:${c}"></i><i class="lo" style="width:${Math.max(0,lo/mx*100)}%;background:${c}"></i></span><b class="num r">${lo===hi?usd(lo):usd(lo)+'–'+usd(hi)}</b></div>`).join('');
+  $('cmpNote').textContent=`Долларов в месяц с ${fm(I.A)} AERO (≈${usd(val)}). Яркая часть — реалистично, бледная — по прогнозу. Прогнозы по комиссиям пулов сбываются примерно на ${pc(HIT)}: так было у Aero Allocator за 10 дней (27 нояб. — 8 дек.). Газ и свапы уже вычтены.`;
+}
+function drawSteps(){
+  const{I,best}=S;const per=best.day*I.every;
+  const al=best.rows.filter(r=>r.a>0.5).sort((a,b)=>b.a-a.a);
+  const fixed=best.claim+best.toks.filter(t=>!STABLE.has(t.s)).reduce((s,t)=>s+(GAS[t.c]||0.02),0);
+  const be=best.day>0?Math.ceil(fixed/(best.day*0.05)):null;
+  $('steps').innerHTML=[
+    `<b class="big">Застейкай ${fm(I.A)} AERO</b><div class="small mut">app.aero.xyz → Stake → ручное распределение (не Autopilot), срок на твой выбор.</div>`,
+    `<b class="big">Распредели так</b><div class="alloc">${al.map(r=>`<div class="al"><span><b>${esc(pname(r.p))}</b> <span class="tag">${esc(CH[r.p?.c]||'')}</span></span><span class="num"><b>${fm(r.a)} AERO</b> · ${pc(r.sh)}</span><span class="bar"><i style="width:${r.sh*100}%"></i></span><span class="small mut" style="grid-column:1/-1">APR пула ${pc(r.before)} → после тебя ${pc(r.e*365/(r.a*I.px))} · твоя доля пула ${pc(r.share,1)}</span></div>`).join('')}</div>`,
+    `<b class="big">Забирай награды раз в ${fm(I.every)} дн.</b><div class="small">Придёт ≈${usd(per)} в ${best.toks.length} токенах. Газ на клейм ${usd(best.claim)}, свап ${best.nswap} токенов в USDC ${usd(best.swaps)} → останется ${usd(per-best.claim-best.swaps)}.</div><div class="small mut">Газ в Base — около цента за транзакцию, поэтому главный расход — потеря на самом свапе (${fm(I.slip*100,2)}%). Чтобы фиксированный газ был меньше 5% наград, забирай не чаще раза в ${be?fm(be):'—'} дн.</div>`,
+    `<b class="big">Раз в неделю проверяй эту страницу</b><div class="small">Если доход пула упал (APR после тебя ниже ${pc(S.auto.apr)}, как у Autopilot) — перекладывай. После перекладки 47 часов двигать нельзя.</div>`
+  ].map(x=>`<li>${x}</li>`).join('');
+  $('tokT').tBodies[0].innerHTML=best.toks.sort((a,b)=>b.v-a.v).map(t=>`<tr><td><b>${esc(t.s)}</b></td><td>${esc(CH[t.c]||t.c)}</td><td class="r num">${usd(t.v)}</td><td class="r num">${STABLE.has(t.s)?'не нужен':usd(t.sw)}</td><td class="r num">${usd(t.v-t.sw)}</td></tr>`).join('');
+}
+
+// --- wallets
+function buildOwners(){
+  const wk=t=>Math.floor((t-D.boardFrom)/604800);const dm=new Map(D.dromos.rows.map(r=>[r[0],r]));const m=new Map();
+  for(const p of D.positions){const o=m.get(p.o)||{o:p.o,c:p.c,pos:[],weeks:new Set(),last:0,first:Infinity};o.pos.push(p);for(const ob of p.obs){o.weeks.add(wk(ob[0]));o.last=Math.max(o.last,ob[0]);o.first=Math.min(o.first,ob[0])}m.set(p.o,o)}
+  OW=[...m.values()].map(o=>{o.d=o.pos.map(p=>dm.get(p.id)).filter(Boolean);o.apr30=o.d.length?Math.max(...o.d.map(d=>d[5][2])):null;o.apr7=o.d.length?Math.max(...o.d.map(d=>d[4][2])):Math.max(...o.pos.map(p=>p.obs[p.obs.length-1][2]));o.lastMove=Math.max(...o.pos.map(p=>p.obs[p.obs.length-1][6]));return o});
+  OW.sort((a,b)=>b.weeks.size-a.weeks.size||(b.apr30??0)-(a.apr30??0));
+}
+function stints(p){
+  const out=[],open=new Map();const obs=p.obs;
+  obs.forEach((ob,i)=>{const sp=D.splits[ob[7]];const gs=new Set(sp.map(s=>s[1]));
+    for(const[g,st]of open)if(!gs.has(g)){st.out=ob[6];st.end='move';out.push(st);open.delete(g)}
+    for(const[c,g,sh]of sp){if(!open.has(g))open.set(g,{g,c,id:p.id,in:ob[6],early:i===0,sh,apr:ob[2],seen:ob[0],sz:ob[3]});const st=open.get(g);st.sh=sh;st.apr=ob[2];st.seen=ob[0];st.sz=ob[3]}});
+  const lastT=obs[obs.length-1][0];
+  for(const st of open.values()){st.end=lastT===D.boardTo?'now':'lost';st.out=null;out.push(st)}
+  return out;
+}
+function backtest(o,I){
+  const T=D.histAt,dt=(T[1]-T[0])/86400,st=o.pos.flatMap(stints).map(s=>({...s,a:s.in,b:s.end==='move'?s.out:s.end==='now'?D.boardTo:s.seen,our:0,their:0}));
+  let earned=0,their=0,days=0,from=null,to=null;
+  T.forEach((t,k)=>{if(t>D.boardTo)return;const act=st.filter(s=>s.a<=t&&t<s.b);if(!act.length)return;
+    const pos=new Map();for(const s of act)pos.set(s.id,s.sz);const tot=[...pos.values()].reduce((a,b)=>a+b,0);
+    let ok=false;for(const s of act){const v=(D.poolHist[s.g]||[])[k];if(v==null)continue;ok=true;
+      const w=s.sz*s.sh/tot,x=I.AP*w,W=pool(s.g)?.w;const r=v/1e4*x*(W?W/(W+x):1)*dt;s.our+=r;earned+=r;s.n=(s.n||0)+1;s.vs=(s.vs||0)+v;s.xd=(s.xd||0)+x*dt;const th=v/1e4*w*dt;s.their+=th;their+=th}
+    if(ok){days+=dt;if(from==null)from=t;to=t}});
+  const inWin=st.filter(s=>from!=null&&s.a>=from&&s.a<=to);
+  const moves=new Set(inWin.map(s=>s.id+':'+s.a)).size;
+  const mvCost=inWin.reduce((a,s)=>a+(s.c==='base'?GAS.base:((D.moveCost[s.c]||{}).usd||0.3)),0)/Math.max(1,inWin.length)*moves;
+  const claims=days/I.every,cost=mvCost+claims*0.05+earned*I.slip*0.75;
+  const val=I.A*I.px,net=earned-cost;
+  for(const s of st){if(s.n){s.poolApr=s.vs/s.n/1e4*365/I.px*(I.AP/I.A);s.ourApr=s.our/s.xd*365/I.px*(I.AP/I.A)}}
+  return{days,from,to,earned,cost,net,moves,apr:days?net/days*365/val:null,mo:days?net/days*30:null,their:days?their/days*365/I.px:null,stints:st.filter(s=>s.our>0||s.their>0).sort((a,b)=>b.a-a.a)};
+}
+function drawWallets(){
+  const q=$('wq').value.trim().toLowerCase(),so=$('wsort').value;
+  const I=inp();for(const o of OW)if(!o.bt||o.btKey!==I.A+'|'+I.px)o.bt=backtest(o,I),o.btKey=I.A+'|'+I.px;
+  let list=OW.filter(o=>!q||o.o.includes(q)||o.pos.some(p=>p.id===q));
+  if(so==='copy')list=[...list].sort((a,b)=>(b.bt.days>=7?b.bt.apr:-1)-(a.bt.days>=7?a.bt.apr:-1));
+  if(so==='apr30')list=[...list].sort((a,b)=>(b.apr30??-1)-(a.apr30??-1));
+  if(so==='apr7')list=[...list].sort((a,b)=>(b.apr7??-1)-(a.apr7??-1));
+  for(const h of document.querySelectorAll('.sh'))h.classList.toggle('on',h.dataset.sort===so);
+  if(so==='recent')list=[...list].sort((a,b)=>b.lastMove-a.lastMove);
+  const tw=Math.floor((D.boardTo-D.boardFrom)/604800)+1;
+  $('wT').tBodies[0].innerHTML=list.slice(0,shown).map(o=>{const sp=ownerSplit(o).sort((a,b)=>b.sh-a.sh);const now=o.last===D.boardTo;
+    return`<tr class="wrow" tabindex="0" data-o="${esc(o.o)}"><td><span class="addr">${esc(short(o.o))}</span>${now?' <span class="tag">в топе сейчас</span>':''}<div class="small mut">${o.pos.length} поз. · ${fm(o.pos.reduce((s,p)=>s+p.obs[p.obs.length-1][3],0))} sAERO</div></td><td class="r num"><b>${o.weeks.size}</b> из ${tw}</td><td class="r num">${pc(o.apr30)}</td><td class="r num">${pc(o.apr7)}</td><td class="r num">${o.bt.days?`<b>${pc(o.bt.apr)}</b><div class="small mut">${fm(o.bt.days)} дн.</div>`:'—'}</td><td class="small">${sp.slice(0,3).map(s=>esc(pname(pool(s.g)))+' '+pc(s.sh)).join('<br>')}${sp.length>3?`<br><span class="mut">+ещё ${sp.length-3}</span>`:''}</td><td class="small num">${esc(dstr(o.lastMove))}</td></tr>`}).join('');
+  $('more').style.display=list.length>shown?'':'none';
+}
+function aprChart(o){
+  const pts=[];for(const p of o.pos)for(const ob of p.obs)pts.push([ob[0],ob[2]]);
+  const t0=D.boardFrom,t1=D.boardTo,mx=Math.max(...pts.map(p=>p[1]),0.6),w=600,h=150;
+  const X=t=>((t-t0)/(t1-t0)*(w-40)+34).toFixed(1),Y=v=>(h-20-v/mx*(h-34)).toFixed(1);
+  const ticks=[0,0.5,1,1.5,2,2.5].filter(v=>v<=mx);
+  return`<svg class="chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="APR за 7 дней по датам">${ticks.map(v=>`<line x1="34" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="0" y="${+Y(v)+4}" font-size="11" fill="var(--mut)">${v*100}%</text>`).join('')}${pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="2.6" fill="var(--man)"/>`).join('')}<text x="34" y="${h-3}" font-size="11" fill="var(--mut)">${esc(dday(t0))}</text><text x="${w}" y="${h-3}" font-size="11" fill="var(--mut)" text-anchor="end">${esc(dday(t1))}</text></svg>`;
+}
+function openWallet(addr){
+  const o=OW.find(x=>x.o===addr);if(!o)return;const I=inp();
+  const st=o.pos.flatMap(stints).sort((a,b)=>(b.in||0)-(a.in||0));
+  const tw=Math.floor((D.boardTo-D.boardFrom)/604800)+1;
+  const mw=Math.max(...o.pos.map(p=>p.obs[p.obs.length-1][5]));
+  const ev=evaluate(I,ownerSplit(o),mw);const bt=backtest(o,I);
+  $('dTitle').textContent=short(o.o)+(o.c?' (контракт)':'');
+  $('dSub').innerHTML=`<code>${esc(o.o)}</code> · <a href="https://basescan.org/address/${esc(o.o)}" target="_blank" rel="noopener">Basescan</a> · <a href="#" id="cpA">скопировать адрес</a>`;
+  const dpos=o.d.length?`<div class="scroll"><table class="stack"><thead><tr><th>Позиция</th><th class="r">sAERO</th><th class="r">APR 7 дн.</th><th class="r">APR 30 дн.</th><th class="r">APR всё время</th><th class="r">Перекладок за 30 дн.</th></tr></thead><tbody>${o.d.map(d=>`<tr><td>#${esc(d[0])}</td><td class="r num">${fm(d[3])}</td><td class="r num">${pc(d[4][2])}</td><td class="r num">${pc(d[5][2])}</td><td class="r num">${pc(d[6][2])}</td><td class="r num">${fm(d[5][3])}</td></tr>`).join('')}</tbody></table></div><p class="small mut">Лидерборд dromos.kitchen, ${esc(new Date(D.dromos.asOf).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}.</p>`:'';
+  $('dBody').innerHTML=`
+  <div class="kpis"><div><span>Недель в топ-10</span><b>${o.weeks.size} из ${tw}</b></div><div><span>APR 30 дней</span><b>${pc(o.apr30)}</b></div><div><span>APR 7 дней</span><b>${pc(o.apr7)}</b></div><div><span>Перекладок в неделю</span><b>${mw}</b></div></div>
+  <div><h3>Входы и выходы по пулам</h3><p class="small mut" style="margin:4px 0 8px">Время — момент перекладки в блокчейне (твоё местное время). «*» — стоял там уже до начала наблюдения. Видно только пока кошелёк был в топ-10 (${esc(dday(D.boardFrom))} — ${esc(dday(D.boardTo))}).</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Пул</th><th>Вошёл</th><th>Вышел</th><th class="r">Держал</th><th class="r">Доля</th><th class="r">APR 7 дн. тогда</th><th>Поз.</th></tr></thead><tbody>${st.map(s=>{const p=pool(s.g);const out=s.end==='now'?`<b>ещё стоит</b><div class="small mut">на ${esc(dstr(D.boardTo))}</div>`:s.end==='lost'?`<span class="mut">выпал из топа ${esc(dstr(s.seen))}</span>`:esc(dstr(s.out));const held=s.end==='move'?s.out-s.in:s.end==='now'?D.boardTo-s.in:null;return`<tr class="${s.end==='now'?'now':''}"><td><b>${esc(pname(p))}</b> <span class="tag">${esc(CH[s.c]||s.c)}</span></td><td class="num">${esc(dstr(s.in))}${s.early?'*':''}</td><td class="num">${out}</td><td class="r num">${dur(held)}</td><td class="r num">${pc(s.sh)}</td><td class="r num">${pc(s.apr)}</td><td>#${esc(s.id)}</td></tr>`}).join('')}</tbody></table></div></div>
+  ${bt.days?`<div><h3>Если бы ты копировал его (вход и выход вместе с ним)</h3><p class="small" style="margin:4px 0 8px">С ${esc(dday(bt.from))} по ${esc(dday(bt.to))} (${fm(bt.days)} дн. — пока он был в топ-10 и есть история пулов) твои ${fm(I.A)} AERO принесли бы <b>${usd(bt.net)}</b> чистыми: <b>${pc(bt.apr)} годовых</b>, ≈${usd(bt.mo)} в месяц. Он сам за это время ≈${pc(bt.their)}. Autopilot за последние 30 дней — ${pc(S.auto.apr)} (≈${usd(S.auto.mo)} в месяц). Расходы ${usd(bt.cost)}: перекладок ${bt.moves}, плюс клеймы и свапы.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Пул</th><th>Вошёл</th><th>Вышел</th><th class="r">Пул давал</th><th class="r">Тебе бы досталось</th><th class="r">Твой доход</th><th>Поз.</th></tr></thead><tbody>${bt.stints.filter(x=>x.n).map(x=>`<tr><td><b>${esc(pname(pool(x.g)))}</b> <span class="tag">${esc(CH[x.c]||x.c)}</span></td><td class="num">${esc(dstr(x.a))}</td><td class="num">${esc(dstr(x.b))}</td><td class="r num">${pc(x.poolApr)}</td><td class="r num"><b>${pc(x.ourApr)}</b></td><td class="r num">${usd(x.our)}</td><td>#${esc(x.id)}</td></tr>`).join('')}</tbody></table></div><p class="small mut">Доход пула — среднее за 96 часов, снимок каждые 3 часа: короткие всплески сглажены, поэтому «он сам» здесь может быть ниже его 7-дневного APR на лидерборде.</p></div>`:`<p class="small mut">Для «если бы копировал» нет истории: его пулы до ${esc(dday(D.histAt[0]))} или вне данных.</p>`}
+  <div><h3>APR за 7 дней по датам</h3>${aprChart(o)}</div>
+  <div><h3>Если скопировать его сейчас (прогноз)</h3><p class="small" style="margin:4px 0 8px">Реально ≈<b>${usd((ev.gross*HIT-(ev.gross-ev.net))*S.val/12)}</b> в месяц (по прогнозу ${usd(ev.netDay*30)}) против ${usd(S.auto.mo)} у Autopilot. Перекладываться придётся ${mw} раз в неделю.</p><button data-pick="${esc(o.o)}" style="margin-bottom:10px">Сравнить этот кошелёк с Autopilot наверху</button>
+  <div class="alloc">${ev.rows.filter(r=>r.a>0.5).sort((a,b)=>b.a-a.a).map(r=>`<div class="al"><span><b>${esc(pname(r.p))}</b> <span class="tag">${esc(CH[r.p?.c]||'')}</span></span><span class="num"><b>${fm(r.a)} AERO</b> · ${pc(r.sh)}</span><span class="bar"><i style="width:${r.sh*100}%"></i></span></div>`).join('')}</div></div>
+  ${dpos?`<div><h3>Его позиции на лидерборде</h3>${dpos}</div>`:''}`;
+  $('cpA').onclick=e=>{e.preventDefault();navigator.clipboard?.writeText(o.o).then(()=>{e.target.textContent='скопировано'},()=>{e.target.textContent='не вышло'})};
+  const dl=$('dlg');if(dl.showModal)dl.showModal();else dl.setAttribute('open','');
+}
+function drawPools(){
+  const I=inp(),q=$('q').value.trim().toUpperCase(),st=$('steady').value==='1',so=$('sort').value,apT=S.auto.apr;
+  let rows=Object.values(G).filter(p=>(I.all||p.c==='base')&&(!st||p.st)&&R(p)>0&&(!q||pname(p).toUpperCase().includes(q))).map(p=>{const e=earn(p,I.AP);return{p,before:p.w>0?R(p)*365/(p.w*I.px)*(I.AP/I.A):null,after:e*365/(I.A*I.px),cap:Math.max(0,R(p)*365/(I.px*apT)-p.w)/(I.AP/I.A)}});
+  const key={after:r=>r.after,cap:r=>r.cap,fees:r=>R(r.p)}[so];rows.sort((a,b)=>key(b)-key(a));
+  $('poolT').tBodies[0].innerHTML=rows.slice(0,50).map(r=>`<tr><td><b>${esc(pname(r.p))}</b> <span class="tag">${esc(CH[r.p.c]||r.p.c)}</span></td><td class="r num">${fm(r.p.w)}</td><td class="r num">${usd(R(r.p))}</td><td class="r num">${pc(r.before)}</td><td class="r num"><b>${pc(r.after)}</b></td><td class="r num">${fm(r.cap)}</td></tr>`).join('');
+}
+function drawBig(){
+  const ap=new Set(D.dromos.autopilot||[]);
+  const rows=D.dromos.rows.filter(r=>r[3]>=1e6).sort((a,b)=>b[5][2]-a[5][2]);
+  $('bigSub').textContent=`${rows.length} позиций, лидерборд dromos.kitchen. Даже крупные ручные позиции дают за 30 дней около 30–37% — ненамного больше Autopilot.`;
+  $('bigT').tBodies[0].innerHTML=rows.map(r=>`<tr${ap.has(r[0])?' class="now"':''}><td>#${esc(r[0])}${ap.has(r[0])?' <b>Autopilot</b>':''}</td><td><code class="small">${esc(short(r[1]))}</code></td><td class="r num">${fm(r[3])}</td><td class="r num">${pc(r[4][2],1)}</td><td class="r num"><b>${pc(r[5][2],1)}</b></td><td class="r num">${pc(r[6][2],1)}</td><td class="r num">${fm(r[5][3])}</td></tr>`).join('');
+}
+function how(){
+  $('howList').innerHTML=[
+    `Autopilot: фактический APR его двух позиций (#20366 и #20365, вместе ≈87 млн sAERO) за 30 дней — лидерборд dromos.kitchen. Комиссия Autopilot не опубликована.`,
+    `Топ-кошельки: снимки топ-10 по APR за 7 дней (позиции от 10 000 sAERO) из открытого трекера aero-vote-radar, ${dday(D.boardFrom)} — ${dday(D.boardTo)}. Время входа и выхода — время перекладки в блокчейне.`,
+    `Пулы: ${Object.keys(G).length} пулов Aero, комиссии и бонусы в $ в день (среднее за 96 ч), снимок ${dstr(D.poolsAt)}.`,
+    `Твой доход в пуле = доход пула × твой sAERO / (sAERO в пуле + твой). «Реально» = прогноз × ${fm(HIT,2)}, потому что другие тоже заходят в доходные пулы и комиссии падают.`,
+    `Расходы: клейм — одна транзакция на сеть (~$0,01 в Base), свап каждого токена кроме USDC (газ + потеря ${fm(inp().slip*100,2)}%), перекладка — центы в Base, в других сетях дороже.`].map(t=>`<li>${esc(t)}</li>`).join('');
+}
+function all(){if(!D)return;save();compute();drawTop();drawSteps();drawPools()}
+let busy=false;
+async function load(bust){
+  if(busy)return;busy=true;const b=$('refresh');b.disabled=true;b.textContent='↻ Обновляю…';let nd;
+  try{const r=await fetch('data.json'+(bust?'?v='+Date.now():''),{cache:bust?'no-store':'default'});if(!r.ok)throw new Error('HTTP '+r.status);
+    const rd=r.body.getReader(),parts=[];let n=0;
+    for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;if(!D)$('fresh').textContent=`Загружаю данные… ${fm(n/1024)} КБ`}
+    nd=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+  }catch(e){$('fresh').textContent='Не удалось загрузить данные: '+e.message;busy=false;b.disabled=false;b.textContent='↻ Обновить';return}
+  const was=D&&D.built;D=nd;G={};HIT=D.dromos.forecastHit?.ratio||0.55;
+  for(const p of D.pools)G[p[1]]={c:p[0],g:p[1],s0:p[3],s1:p[4],k:p[5],w:p[6],f:p[7],i:p[8],f24:p[9],st:!!p[10]};
+  buildOwners();
+  $('wTitle').textContent=`Топ-кошельки: ${OW.length}`;
+  how();drawBig();drawWallets();all();
+  $('fresh').textContent=`Данные: пулы ${dstr(D.poolsAt)}, топ-10 ${dstr(D.boardTo)}`+(was?(was===D.built?' · новых пока нет':' · обновлено'):'');
+  busy=false;b.disabled=false;b.textContent='↻ Обновить';
+}
+document.addEventListener('change',e=>{if(e.target.id==='cpSel'&&D){selO=e.target.value;try{localStorage.setItem('aeroSelO',selO)}catch(x){}all()}});
+document.addEventListener('input',e=>{const id=e.target.id;if(!D)return;if(ids.includes(id))all();if(['q','sort','steady'].includes(id))drawPools();if(['wq','wsort'].includes(id)){shown=15;drawWallets()}});
+document.addEventListener('click',e=>{const row=e.target.closest('.wrow');if(row){openWallet(row.dataset.o);return}
+  if(e.target.dataset?.pick){selO=e.target.dataset.pick;try{localStorage.setItem('aeroSelO',selO)}catch(x){}$('dlg').close();all();$('opts').scrollIntoView({behavior:'smooth',block:'center'});return}
+  const sh=e.target.closest('.sh');if(sh){$('wsort').value=sh.dataset.sort;shown=15;drawWallets();return}
+  if(e.target.id==='more'){shown+=15;drawWallets()}
+  if(e.target.id==='refresh')load(true);
+  if(e.target.id==='dClose')$('dlg').close();
+  if(e.target.id==='dlg')$('dlg').close()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){const row=e.target.closest?.('.wrow');if(row)openWallet(row.dataset.o)}});
+setInterval(()=>{if(!document.hidden)load(true)},30*60*1000);
+load(false);
+}
+</script>
+</body>
+</html>
