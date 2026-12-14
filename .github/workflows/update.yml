@@ -5,7 +5,10 @@ name: Update Aero dashboard
 # gh-pages branch. Only public data is read; no secrets are used.
 on:
   schedule:
-    - cron: "23 * * * *"   # the tracker commits at about :55, so this picks it up
+    # The tracker commits at about :55, so this runs at :03. GitHub often starts
+    # scheduled runs hours late, so each run also queues the next one itself
+    # (last step); this cron only restarts that chain if it breaks.
+    - cron: "3 * * * *"
   workflow_dispatch:
 
 concurrency:
@@ -14,11 +17,12 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,3 +55,20 @@ jobs:
           git add -A
           git -c user.name="aero-bot" -c user.email="actions@users.noreply.github.com" commit --quiet -m "Update data $(date -u +%FT%TZ)"
           git push --quiet --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" gh-pages
+
+      # Wait for the next :03 and start the next update (same trick as the tracker).
+      - name: Queue the next update
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          now=$(date +%s)
+          wait=$(( (3 * 60 - now % 3600 + 7200) % 3600 ))
+          [ "$wait" -lt 300 ] && wait=$(( wait + 3600 ))
+          echo "next update in $(( wait / 60 )) min"
+          sleep "$wait"
+          for try in 1 2 3 4 5 6; do
+            gh workflow run update.yml -R "${{ github.repository }}" --ref "${{ github.ref_name }}" && exit 0
+            [ "$try" -lt 6 ] && sleep 120
+          done
+          exit 1
